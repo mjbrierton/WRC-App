@@ -714,8 +714,8 @@
             </svg>
           </div>
           <div>
-            <div class="font-broadcast text-lg text-white leading-none tracking-wide uppercase">WILDCAT RUN CLUB</div>
-            <div class="text-[10px] font-black uppercase tracking-widest text-emerald-400 mt-0.5">WOODLAND INTERMEDIATE</div>
+            <div id="sidebar-header-title" class="font-broadcast text-lg text-white leading-none tracking-wide uppercase">WILDCAT RUN CLUB</div>
+            <div id="sidebar-header-subtitle" class="text-[10px] font-black uppercase tracking-widest text-emerald-400 mt-0.5">WOODLAND INTERMEDIATE</div>
           </div>
         </div>
         <button type="button" onclick="toggleSidebar(false)" aria-label="Close menu" class="w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
@@ -780,8 +780,8 @@
           </svg>
         </div>
         <div class="min-w-0 inline-flex flex-col items-center text-center">
-          <h1 class="font-broadcast text-2xl sm:text-4xl text-white leading-none tracking-wide uppercase whitespace-nowrap">WILDCAT RUN CLUB</h1>
-          <div class="w-full text-center text-[10px] sm:text-xs font-black uppercase tracking-[0.18em] text-emerald-400 whitespace-nowrap mt-1">WOODLAND INTERMEDIATE</div>
+          <h1 id="header-title" class="font-broadcast text-2xl sm:text-4xl text-white leading-none tracking-wide uppercase whitespace-nowrap">WILDCAT RUN CLUB</h1>
+          <div id="header-subtitle" class="text-[10px] sm:text-xs font-black uppercase text-emerald-400 whitespace-nowrap mt-1">WOODLAND INTERMEDIATE</div>
         </div>
       </div>
 
@@ -3910,6 +3910,7 @@
         setMobileDockScrollHidden(false);
       }
       updateMobileBottomDockVisibility();
+      syncHeaderSubtitleWidths();
     });
 
     function syncCompletedPodiumIndicators(totalCards, activeIdx, scrollTrack = false) {
@@ -4766,11 +4767,41 @@
       updateMobileBottomDockVisibility();
     }
 
+    function syncHeaderSubtitleWidths() {
+      const pairs = [
+        ['header-title', 'header-subtitle'],
+        ['sidebar-header-title', 'sidebar-header-subtitle']
+      ];
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      if (!context) return;
+
+      pairs.forEach(([titleId, subtitleId]) => {
+        const title = document.getElementById(titleId);
+        const subtitle = document.getElementById(subtitleId);
+        if (!title || !subtitle) return;
+
+        const titleWidth = title.getBoundingClientRect().width;
+        const subtitleStyle = getComputedStyle(subtitle);
+        context.font = `${subtitleStyle.fontWeight} ${subtitleStyle.fontSize} ${subtitleStyle.fontFamily}`;
+        const baseWidth = context.measureText(subtitle.textContent.trim()).width;
+        const characterCount = subtitle.textContent.trim().length;
+        const spacing = characterCount > 1 ? Math.max(0, (titleWidth - baseWidth) / (characterCount - 1)) : 0;
+
+        subtitle.style.width = `${titleWidth}px`;
+        subtitle.style.textAlign = 'center';
+        subtitle.style.letterSpacing = `${spacing}px`;
+      });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       checkMidnightRollover();
       renderAll();
       updateTimerDisplayUI();
       startMobileOpeningScreen();
+      syncHeaderSubtitleWidths();
+      document.fonts?.ready.then(syncHeaderSubtitleWidths);
+      window.requestAnimationFrame(syncHeaderSubtitleWidths);
       setInterval(() => {
         if (checkMidnightRollover()) {
           renderAll();
